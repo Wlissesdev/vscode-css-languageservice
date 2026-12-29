@@ -117,15 +117,8 @@ export function textToMarkedString(text: string): MarkedString {
 }
 
 function getEntryStringDescription(entry: IEntry2, settings?: HoverSettings): string {
-	if (!entry.description || entry.description === '') {
-		return '';
-	}
-
-	if (typeof entry.description !== 'string') {
-		return entry.description.value;
-	}
-
 	let result: string = '';
+	const description = entry.description;
 
 	if (settings?.documentation !== false) {
 		let status = '';
@@ -134,30 +127,33 @@ function getEntryStringDescription(entry: IEntry2, settings?: HoverSettings): st
 			result += status;
 		}
 
-		result += entry.description;
-
-		if (entry.baseline && !status) { 
-			result += `\n\n${getEntryBaselineStatus(entry.baseline, entry.browsers)}`;
+		if (typeof description === 'string') {
+			result += description;
+		} else if (description) {
+			result += description.value;
 		}
 
-		if ('syntax' in entry) {
-			result += `\n\nSyntax: ${entry.syntax}`;
+		if (entry.baseline && !status) {
+			result += `\\n\\n${getEntryBaselineStatus(entry.baseline, entry.browsers)}`;
+		}
+
+		if ('syntax' in entry && entry.syntax) {
+			result += `\\n\\nSyntax: ${entry.syntax}`;
 		}
 	}
+
 	if (entry.references && entry.references.length > 0 && settings?.references !== false) {
 		if (result.length > 0) {
-			result += '\n\n';
+			result += '\\n\\n';
 		}
-		result += entry.references.map(r => {
-			return `${r.name}: ${r.url}`;
-		}).join(' | ');
+		result += entry.references.map(r => `${r.name}: ${r.url}`).join(' | ');
 	}
 
 	return result;
 }
 
 function getEntryMarkdownDescription(entry: IEntry2, settings?: HoverSettings): string {
-	if (!entry.description || entry.description === '') {
+	if ((!entry.description || entry.description === '') && !entry.baseline && !entry.status && !entry.references?.length) {
 		return '';
 	}
 
@@ -172,7 +168,7 @@ function getEntryMarkdownDescription(entry: IEntry2, settings?: HoverSettings): 
 	
 		if (typeof entry.description === 'string') {
 			result += textToMarkedString(entry.description);
-		} else {
+		} else if (entry.description) {
 			result += entry.description.kind === MarkupKind.Markdown ? entry.description.value : textToMarkedString(entry.description.value);
 		}
 

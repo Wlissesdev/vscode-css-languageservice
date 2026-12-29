@@ -86,13 +86,25 @@ export class CSSHover {
 
 			if (node instanceof nodes.Declaration) {
 				const propertyName = node.getFullPropertyName();
-				const entry = this.cssDataManager.getProperty(propertyName);
-				if (entry) {
+				const propertyEntry = this.cssDataManager.getProperty(propertyName);
+				if (propertyEntry) {
+					const value = node.getValue();
+					const valueNode = value && nodepath.find(candidate =>
+						candidate !== node &&
+						candidate !== node.getProperty() &&
+						value.encloses(candidate) &&
+						candidate instanceof nodes.Identifier &&
+						!candidate.containsInterpolation() &&
+						propertyEntry.values?.some(value => value.name === candidate.getText())
+					);
+					const valueText = valueNode?.getText();
+					const valueEntry = valueText && propertyEntry.values?.find(value => value.name === valueText);
+					const entry = valueEntry || propertyEntry;
 					const contents = languageFacts.getEntryDescription(entry, this.doesSupportMarkdown(), settings);
 					if (contents) {
 						hover = {
 							contents,
-							range: getRange(node),
+							range: getRange(valueEntry && valueNode ? valueNode : node),
 						};
 					} else {
 						hover = null;

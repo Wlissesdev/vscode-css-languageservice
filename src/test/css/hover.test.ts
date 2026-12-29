@@ -71,6 +71,24 @@ suite('CSS Hover', () => {
 		// });
 	});
 
+	test('property value hover', () => {
+		for (const language of ['css', 'scss', 'less']) {
+			assertHover('.test { display: bl|ock; }', {
+				contents: {
+					kind: 'markdown',
+					value: `The element generates a block-level box\n\n![Baseline icon](${BaselineImages.BASELINE_HIGH}) _Widely available across major browsers (Baseline since 2015)_`,
+				},
+			}, language);
+		}
+
+		assertHover('.test { display: contents|; }', {
+			contents: {
+				kind: 'markdown',
+				value: `The element itself does not generate any boxes, but its children and pseudo-elements still generate boxes as normal.\n\n![Baseline icon](${BaselineImages.BASELINE_HIGH}) _Widely available across major browsers (Baseline since 2020)_`,
+			},
+		});
+	});
+
 	test('functional pseudo selector arguments', () => {
 		for (const language of ['css', 'scss', 'less']) {
 			assertHover('.|foo:not(.bar) {}', {
